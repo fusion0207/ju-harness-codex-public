@@ -122,7 +122,7 @@ def main():
             if args.tier and state['rounds']:
                 previous = judge_code(state['rounds'], state['rounds'][-1]['revision'], args.tier, limit)
                 if previous in ('OSCILLATION', 'STALL', 'EXHAUSTED'):
-                    raise ValueError('중단 판정 장부를 더 돌릴 수 없습니다. 진단·사용자님 결정이 필요합니다.')
+                    raise ValueError('중단 판정 장부를 더 돌릴 수 없습니다. 원인 진단과 사용자 결정이 필요합니다.')
             row = {"revision": args.revision, "verdict": args.verdict,
                 "reviewer": args.reviewer, "findings": findings, "checks_passed": args.checks_passed}
             if args.tier:

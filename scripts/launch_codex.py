@@ -60,10 +60,10 @@ def main():
         if target is not None and target.resolve() != Path(install.__file__).resolve().parents[1]:
             changed = install.install(target)
             if changed:
-                print(f"chief 조직 자동 구성: {target} ({len(changed)} files)", file=sys.stderr)
+                print(f"Codex 하네스 자동 구성: {target} ({len(changed)} files)", file=sys.stderr)
         os.execv(str(binary), [str(binary), *args])
     except (OSError, ValueError) as exc:
-        print(f"chief 자동 구성 미완료: {exc}; 기존 파일 보존", file=sys.stderr)
+        print(f"Codex 하네스 자동 구성 미완료: {exc}; 기존 파일 보존", file=sys.stderr)
         return 2
 
 

@@ -97,7 +97,7 @@ def generate():
             body += (f"7. 대상 프로젝트의 AGENTS.md·CLAUDE.md와 .harness/team-refs/{name}.md가 있으면 먼저 읽는다. "
                      "프로젝트 고유 설정·이력은 해당 저장소에만 두고 기존 이관 내용을 중복 작성하지 않는다.\n")
         if name == "chief":
-            body += ("\n## 자동 접수\n\n당신(메인 세션)이 **실장(chief)**다. 사용자가 스킬을 직접 호출하지 않은 "
+            body += ("\n## 자동 접수\n\n당신(메인 세션)이 **실장(chief)**다. 첫 응답 전 codex-core의 호칭 설정을 확인한다. 사용자가 스킬을 직접 호출하지 않은 "
                      "모든 프로젝트 작업을 먼저 접수한다. `$chief` 명시 호출을 요구하지 않는다. "
                      "찰리(전략실장), 다리오(Claude 외주실장), 리처드(정밀 검증), 그레이스(최종 검증), 팀장 호칭을 그대로 사용한다. "
                      "기본 10개 팀과 추가 서가팀 듀이를 운영한다. 조직표는 .agents/skills/chief/references/organization.md다. "

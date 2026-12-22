@@ -5,6 +5,8 @@
 
 Claude Code에서 사용하던 역할별 업무 절차와 검증 기준을 가져오고, Codex가 직접 읽는 파일과 실행 도구로 연결했습니다. 사용자는 작업할 저장소에서 Codex를 실행합니다. Claude Code는 다른 엔진의 독립 검토가 필요할 때 별도로 호출합니다.
 
+[팀장과 크루](ORGANIZATION.md) · [호칭 설정](PERSONA.md) · [기능별 이식 현황](PARITY.md) · [검증 루프](LOOP.md)
+
 ## 실행 경로
 
 | 기능 | Codex가 사용하는 파일 | 동작 |

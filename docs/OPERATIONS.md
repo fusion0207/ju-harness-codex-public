@@ -32,6 +32,7 @@
 | `.agents/skills/ju-orchestrator/scripts/` | 설치한 프로젝트에서 쓰는 검증·검색·인계 명령 |
 | `.harness/team-refs/<팀>.md` | 해당 프로젝트만의 업무 자료. 예를 들어 웹 개발팀은 `webdev-pipeline.md`를 읽습니다. |
 | `.harness/risk-tiers.json` · `.harness/loops/` | 프로젝트 위험도 규칙과 작업별 [검증 루프](LOOP.md) 기록 |
+| `.harness/persona.json` | 프로젝트별 [실장 이름과 사용자 호칭](PERSONA.md). 다른 프로젝트로 복사하지 않습니다. |
 | `.harness/install-receipt.json` | 이전 설치 파일의 해시. 재설치 시 사용자 편집을 식별하는 데 쓰므로 보존합니다. |
 
 새 팀 자료가 필요하면 프로젝트의 기존 `CLAUDE.md`, `AGENTS.md`, 팀 참조와 Git 이력을 대조합니다. 이미 관리 중인 자료는 그 경로를 참조하고 빠진 내용만 해당 프로젝트에 기록합니다. 공통 하네스에는 프로젝트의 고객명, 경로, 내부 명령, 검사 로그를 복사하지 않습니다.

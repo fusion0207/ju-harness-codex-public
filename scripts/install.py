@@ -8,12 +8,13 @@ import subprocess
 import sys
 import tomllib
 import bootstrap_upstream as base
+import persona
 
 START = "<!-- ju-harness:start -->"
 END = "<!-- ju-harness:end -->"
 
 
-def install(target, dry_run=False):
+def install(target, dry_run=False, *, lead_name=None, user_title=None):
     target = base.safe_path(target.expanduser()).resolve()
     root = Path(__file__).resolve().parents[1]
     if not target.is_dir():
@@ -23,6 +24,8 @@ def install(target, dry_run=False):
     previous = json.loads((base.existing_bytes(managed_receipt) or b'{"files":{}}').decode())
     if not isinstance(previous.get("files"), dict):
         raise ValueError("Malformed install receipt; preserved.")
+    if (root / ".codex/ju-source/config/persona.json").exists():
+        raise ValueError("Local persona in archived source. Use scripts/persona.py and preserve the original separately.")
     names = base.agent_names(target)
     payload = {}
     sources = [p for p in (root / ".agents/skills").rglob("*") if p.is_file()
@@ -31,7 +34,7 @@ def install(target, dry_run=False):
     sources += [root / ".codex/organization.json"]
     sources += [p for p in (root / ".codex/ju-source").rglob("*") if p.is_file()
                 and "__pycache__" not in p.parts and p.suffix != ".pyc"]
-    sources += [root / "scripts" / n for n in ("handoff.py", "cross_claude.py", "loop.py", "cross_codex.py", "watch.py",
+    sources += [root / "scripts" / n for n in ("persona.py", "handoff.py", "cross_claude.py", "loop.py", "cross_codex.py", "watch.py",
                                              "source_tools.py", "risk_tier.py", "kb_search.py", "stage_time.py")]
     sources += [p for p in (root / "docs").glob("*") if p.is_file()]
     sources += list((root / "licenses").glob("*"))
@@ -83,6 +86,10 @@ def install(target, dry_run=False):
     payload[path] = (old + (("\n" if old and not old.endswith("\n") else "") +
                      "\n".join(additions) + "\n" if additions else "")).encode()
     payload[base.safe_path(managed_receipt)] = (json.dumps({"schema": 1, "files": {str(p.relative_to(target)): hashlib.sha256(data).hexdigest() for p, data in payload.items()}}, sort_keys=True, indent=2) + "\n").encode()
+    # Local preferences are never managed, hashed in a receipt or copied from source.
+    if lead_name is not None or user_title is not None:
+        pref = base.safe_path(target / '.harness/persona.json')
+        payload[pref] = persona.update(pref, lead_name, user_title)
     # First Codex startup adds setup files after Claude committed the application.
     # Attest only changes whose pre-install bytes matched HEAD (or were absent).
     # Never hide pre-existing user edits behind the bootstrap receipt.
@@ -117,6 +124,8 @@ def install(target, dry_run=False):
     for path in changed:
         relative = str(path.relative_to(target))
         old = base.existing_bytes(path)
+        if relative == '.harness/persona.json':
+            continue
         if path in retire:
             receipt['files'].pop(relative, None)
             continue
@@ -138,9 +147,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--target", type=Path, required=True)
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--lead-name", help="프로젝트에서 실장을 부를 이름")
+    p.add_argument("--user-title", help="실장이 사용자를 부를 호칭")
     a = p.parse_args()
     try:
-        changed = install(a.target, a.dry_run)
+        changed = install(a.target, a.dry_run, lead_name=a.lead_name, user_title=a.user_title)
         print(f"{len(changed)} files {'planned' if a.dry_run else 'changed'}; open a new session in target.")
         return 0
     except (ValueError, OSError) as exc:
