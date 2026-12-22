@@ -1,0 +1,20 @@
+{
+  "goal": "프로젝트의 승인된 기능 구현 이어가기",
+  "next_steps": [
+    "현재 커밋 확인 후 남은 회귀 검사 수행"
+  ],
+  "constraints": [
+    "운영 DB 수정 금지",
+    "배포는 별도 승인"
+  ],
+  "checks": [
+    {
+      "command": "npm test",
+      "status": "not_run",
+      "reason": "예시; 실제 실행 결과로 대체"
+    }
+  ],
+  "open_issues": [
+    "Claude 한도 복구 후 독립 교차검증 필요"
+  ]
+}

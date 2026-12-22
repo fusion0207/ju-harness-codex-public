@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.harness/
+_workspace/
+.venv/
+
+# Claude source gitignore is archived as text so its tracked licenses stay visible.
