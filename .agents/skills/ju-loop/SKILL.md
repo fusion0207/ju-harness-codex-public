@@ -6,6 +6,7 @@ description: "위험도별 검증 루프. 최대 회차·H/M 차단·Low 백로�
 # 위험도별 검증 루프
 
 원천 체크아웃 도구는 `scripts/`, 설치본은 `.agents/skills/ju-orchestrator/scripts/` 아래다.
+실습과 경로별 설정은 하네스의 `docs/LOOP.md`, 설치본의 `.agents/skills/ju-orchestrator/references/docs/LOOP.md`를 읽는다.
 코드 작업은 최신 `.codex/ju-source/rules/verification-tiers.md`를 기준으로 한다.
 
 1. 수용 기준·필수 검사·변경 범위·레인을 먼저 고정한다. `risk_tier.py --repo <루트>

@@ -1,54 +1,40 @@
-# 전체 조직 보존 설계 (2026-10-09)
-> **무슨 문서** Claude 원천을 보존하는 Codex 하네스 설계.
-> **보면 알 수 있는 것** 역할 대응, 실행 어댑터와 양방향 외주 경계.
-> **언제 보나** 설치·갱신·운영 시 · **상태** 현행 · **갱신** 2026-11-07
+# Claude Code 하네스를 Codex로 이식한 방식
+> **무슨 문서** Codex 실행 구조와 원천 대응표<br>
+> **보면 알 수 있는 것** 어떤 파일이 접수·배정·검토를 담당하는지<br>
+> **언제 보나** 동작을 이해하거나 하네스를 수정할 때 · **상태** 현행 · **갱신** 2026-12-22
 
-원천:
-- fusion0207/ju-harness-public @ 445db74ac47d38a2ff102d32d8ef0bfc2e6805da
-- revfactory/codex-harness @ 80f8217b5b6d3f220a31f05f9c0adaf09dac40f4
+Claude Code에서 사용하던 역할별 업무 절차와 검증 기준을 가져오고, Codex가 직접 읽는 파일과 실행 도구로 연결했습니다. 사용자는 작업할 저장소에서 Codex를 실행합니다. Claude Code는 다른 엔진의 독립 검토가 필요할 때 별도로 호출합니다.
 
-## 조직
+## 실행 경로
 
-처음 만들었던 공용 역할 5개 중심 구성은 요구와 달라 폐기했다.
-현재는 원천 75개 역할·70개 스킬을 하나도 병합·삭제하지 않고 전부 대응시킨다.
-기본 10팀+서가팀 듀이, 실장·찰리·다리오·리처드·그레이스 및 팀장·크루 호칭을 보존한다.
-원천 팀장 <팀>-lead 11개를 추가 반영한다. 기존 팀 진입 역할 11개는 호환용으로 유지하고
-M 이상은 새 팀장에게 위임하며 원천의 6요소 편성과 게이트 책임 분리를 유지한다. 공용 보조 역할 5개는 하네스 구축에만 사용한다.
+| 기능 | Codex가 사용하는 파일 | 동작 |
+|---|---|---|
+| 요청 접수 | `AGENTS.md` → `.agents/skills/chief/SKILL.md` | 목표, 작업 범위, 검사 기준을 먼저 확인 |
+| 역할과 권한 | `.codex/agents/*.toml` · `.codex/config.toml` | 역할 지침과 읽기·쓰기 범위를 설정하고 사용자의 모델·권한 설정을 존중 |
+| 스킬 | `.agents/skills/<이름>/SKILL.md` | 팀별 절차와 프로젝트의 팀 자료 연결 |
+| 문맥 관리 | `kb_search.py` · `handoff.py` | 필요한 지식 문서를 찾고 커밋에 연결된 인계 자료를 전달 |
+| 품질 관리 | `risk_tier.py` · `loop.py` | 변경 위험도, 검토 횟수, 반복되는 결함과 중단 이유를 추적 |
+| 독립 검토 | `cross_claude.py` · `cross_codex.py` | Codex에서 Claude Code로 가면 다리오, 반대 방향은 샘 |
 
-## 전체 원문과 실행 진입점
+설치기는 기존 값이 없을 때 에이전트 활성화 설정과 동시 실행 기본값 3을 추가합니다. 실제 병렬 실행 수는 해당 Codex 버전과 세션 권한에 따라 달라집니다. 실행한 하위 역할과 결과를 확인할 수 없다면 직접 처리한 범위를 보고합니다.
 
-486개 원천 Git 파일을 .codex/ju-source에 보존한다. 원천 .gitignore는
-GITIGNORE.source.txt로 이름만 바꿔 원천에서 강제 추적된 외부 라이선스 파일이
-이 저장소에서도 Git에 포함되게 한다. 내용은 그대로이고 대응은 manifest에 기록한다.
-모든 원천 파일 SHA256, 역할 모델 자리·effort, 스킬·팀·호칭을 organization.json에 기록한다.
-원천 스냅샷에는 기존 후행 공백도 있으므로 .gitattributes에서 해당 보관 경로만
-공백 검사 예외로 두었다. Codex 구현 파일의 공백 검사는 유지한다.
+핵심 지침과 상세 호환 규칙은 `.agents/skills/chief/references/codex-core.md`와 `codex-runtime.md`에 있습니다. 기존 체크아웃에서 작업하고 관련 지식은 검색해 필요한 부분부터 읽습니다. 독립 검토에는 작업자의 결론을 제외하고 해당 변경의 증거만 전달합니다.
 
-각 스킬 SKILL.md는 원천 전체 절차와 필요한 참조를 읽고 실행하는 Codex 진입점이다.
-요약이나 일부 Phase 대체가 아니다. 각 역할 TOML에는 원천 역할 본문 전체를 포함한다.
-모델 ID·도구 API·개인 경로·hook 구현은 codex-runtime.md로 해석한다.
-Claude 전용 도구 이름을 Codex에서 존재하는 API처럼 실행하지 않는다.
-원천 shell/hooks/workflow 소스의 보존과 Codex에서의 설치·실행 검증을 구분한다.
+## 유지보수자가 확인할 파일
 
-## 자동 참여
+- **원문** — [ju-harness-public 445db74](https://github.com/fusion0207/ju-harness-public/tree/445db74ac47d38a2ff102d32d8ef0bfc2e6805da)의 486개 파일을 `.codex/ju-source/`에 보관합니다. 추적 파일을 보존하기 위해 원문의 `.gitignore`는 `GITIGNORE.source.txt`로 저장합니다.
+- **대응표** — `.codex/organization.json`에 파일 해시, 원천 역할 75개, 스킬 70개, 팀 11개, 검토 방향을 기록합니다. Codex 역할 91개는 원천 역할 75개, 팀 진입 역할 11개, 구축 보조 역할 5개로 구성됩니다. 동시에 91개를 실행하는 설정은 아닙니다.
+- **생성기** — `scripts/sync_organization.py`가 원문과 Codex 지침으로 역할과 스킬 진입점을 만듭니다. 생성 파일을 직접 편집하면 다음 동기화에서 사라질 수 있습니다.
+- **실행 범위** — 원천에 담긴 Claude 모델 이름, 셸 훅, 워크플로는 보관 자료입니다. 프로젝트 설치는 이를 자동 실행하지 않습니다. 전역 설치의 `watch.py`만 별도 등록하며 신뢰와 실제 동작은 따로 확인합니다.
 
-클라우드는 /workspace/AGENTS.md 공통 지침과 PATH상의 codex 실행기로 적용한다.
-로컬은 한 번 사용자 전역 지침·전체 스킬 링크·실행기를 설치한다.
-실행기는 프로젝트 조직을 실제 CLI 시작 전에 구성하므로 새 세션이 역할을 읽을 수 있다.
-다른 클라이언트는 전역 chief 지침이 먼저 접수하고 필요하면 프로젝트 조직을 구성한다.
-신뢰 설정·역할 발견이 늦으면 전체 역할 지시를 전달하는 대체 경로를 실제로 보고한다.
+하네스 루트에서 다음 세 검사를 실행합니다. 생성 결과와 구조가 맞는지, 설치·검증 동작이 유지되는지 확인합니다. 실제 앱의 테스트와 CLI 인증은 별도로 확인하세요.
 
-## 엔진별 경계
-
-외주 역할 ID는 유지하며 Claude 메인의 샘은 Codex, Codex 메인의 다리오는 Claude를 호출한다.
-모델 자리의 분류와 난이도·위험 차등 원칙은 유지하되 Claude 모델명을 지원되지 않는
-Codex ID로 넣지 않는다. 실제 사용자 모델·권한·effort 설정을 보존한다.
-GPT 배포본도 전체 조직과 참조를 포함한다. 단독 모드는 원천의 일반 채팅 모드이며
-실제 독립 세션·CLI가 없다는 한계를 명시한다. GPT의 전체 일반 대화를 자동 변경할 수 없다.
+```bash
+python3 scripts/sync_organization.py --check &&
+python3 .agents/skills/harness/scripts/validate.py --project . &&
+python3 -m unittest discover -s tests
+```
 
 ## 외부 코드 고지
 
-revfactory의 harness 스킬, 보조 역할 5개, 기본 config, bootstrap_upstream.py는
-위 고정 커밋의 파일이다. Apache-2.0 LICENSE와 NOTICE는 licenses에 보존했다.
-Claude 원천과 그 안의 외부 서가 자료·라이선스를 모두 보존한다.
-JU 원천 이식 지침·helpers·자동 참여 설치기·GPT 배포기는 이번 작업에서 작성했다.
+`harness` 스킬, 보조 역할 5개, 기본 설정과 `bootstrap_upstream.py`는 [revfactory/codex-harness](https://github.com/revfactory/codex-harness/tree/80f8217b5b6d3f220a31f05f9c0adaf09dac40f4)를 바탕으로 합니다. Apache 2.0 원문과 고지는 `licenses/`에 있습니다. Claude 하네스와 포함된 외부 자료는 `.codex/ju-source/LICENSE`와 `.codex/ju-source/THIRD_PARTY_NOTICES.md`에서 각각 확인하세요.

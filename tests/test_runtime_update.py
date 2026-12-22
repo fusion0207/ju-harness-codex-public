@@ -223,9 +223,9 @@ class InstallationUpdateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp); install.install(project)
             docs = project / 'docs/knowledge'; docs.mkdir(parents=True)
-            (docs / 'rules.md').write_text('# 검사\n\n## 이월 잠금\n마감 뒤 이월은 잠근다.\n')
+            (docs / 'rules.md').write_text('# 검사\n\n## 검색 초기화\n검색창을 비우면 전체 목록을 표시한다.\n')
             helper = project / '.agents/skills/ju-orchestrator/scripts'
-            result = subprocess.run([sys.executable, str(helper / 'kb_search.py'), '--json', '이월 잠금'],
+            result = subprocess.run([sys.executable, str(helper / 'kb_search.py'), '--json', '검색 초기화'],
                                     cwd=project, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout)[0]['line'], 3)
